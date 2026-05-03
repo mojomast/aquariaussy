@@ -1,0 +1,33 @@
+name: "Aquaria Nitrogen-Cycle Report"
+description: "Generate an aquarium nitrogen-cycle stability report from repository tank logs."
+inputs:
+  input:
+    description: "Directory or JSON tank log to analyze"
+    required: false
+    default: ".aquaria"
+  output:
+    description: "Markdown or JSON report path"
+    required: false
+    default: "AQUARIA-REPORT.md"
+  format:
+    description: "markdown or json"
+    required: false
+    default: "markdown"
+  fail-on:
+    description: "Optional severity threshold: info, watch, warning, critical"
+    required: false
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - name: Install Rust stable
+      uses: dtolnay/rust-toolchain@stable
+    - name: Build Aquaria
+      shell: bash
+      run: cargo build --release --manifest-path "$GITHUB_ACTION_PATH/Cargo.toml"
+    - name: Run Aquaria report
+      shell: bash
+      run: |
+        FAIL_ARG=""
+        if [ -n "${{ inputs.fail-on }}" ]; then FAIL_ARG="--fail-on ${{ inputs.fail-on }}"; fi
+        "$GITHUB_ACTION_PATH/target/release/aquaria" --input "${{ inputs.input }}" --output "${{ inputs.output }}" --format "${{ inputs.format }}" $FAIL_ARG

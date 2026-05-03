@@ -1,0 +1,6 @@
+/target/
+/AQUARIA-REPORT.md
+*.tmp
+.DS_Store
+.built
+.failed
